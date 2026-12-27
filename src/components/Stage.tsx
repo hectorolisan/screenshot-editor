@@ -45,20 +45,10 @@ function Card() {
               Las webs se capturan desde tu navegador. Instala la extensión y recarga esta página para usar la captura
               por URL.
             </p>
-            <div className="flex w-full gap-2">
-              {['Chrome y Brave', 'Firefox'].map((browser) => (
-                <a
-                  key={browser}
-                  href={INSTALL_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`${solidClass} flex-1`}
-                >
-                  <Puzzle className="size-4" aria-hidden />
-                  {browser}
-                </a>
-              ))}
-            </div>
+            <a href={INSTALL_URL} target="_blank" rel="noopener noreferrer" className={`${solidClass} w-full`}>
+              <Puzzle className="size-4" aria-hidden />
+              Instalar en Chrome o Brave
+            </a>
           </>
         )}
         {capture?.step === 'waiting' && (
