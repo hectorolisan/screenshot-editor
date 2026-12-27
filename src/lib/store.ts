@@ -9,8 +9,8 @@ export type State = {
   styles: Record<Page, Style>
   image: LoadedImage | null
   code: string
-  // URL capture step: extension missing, or waiting for the click on its icon
-  capture: { step: 'install' } | { step: 'waiting'; host: string } | null
+  // URL capture step: extension missing, capturing alone, or waiting for the click on its icon
+  capture: { step: 'install' } | { step: 'capturing' | 'waiting'; host: string } | null
   notice: { text: string; bad?: boolean } | null
 }
 

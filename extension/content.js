@@ -9,5 +9,6 @@ addEventListener('message', ({ source, origin, data }) => {
 })
 
 chrome.runtime.onMessage.addListener(({ type, image, name }) => {
-  if (type === 'capture') postMessage({ from: 'screenshot-editor-extension', type, image, name }, location.origin)
+  if (type === 'capture' || type === 'manual')
+    postMessage({ from: 'screenshot-editor-extension', type, image, name }, location.origin)
 })

@@ -51,6 +51,17 @@ function Card() {
             </a>
           </>
         )}
+        {capture?.step === 'capturing' && (
+          <>
+            <h2 id="card-title" className="text-[22px]">
+              Capturando la web
+            </h2>
+            <p className="text-muted-foreground">
+              <strong className="font-medium break-all text-foreground">{capture.host}</strong> se abre un momento en
+              otra pestaña y la captura llega aquí sola. La primera vez, el navegador te pedirá permiso.
+            </p>
+          </>
+        )}
         {capture?.step === 'waiting' && (
           <>
             <h2 id="card-title" className="text-[22px]">

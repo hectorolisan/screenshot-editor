@@ -84,6 +84,9 @@ describe('extension', () => {
     document.documentElement.dataset.screenshotEditor = '1.0.0'
     captureUrl('tu-web.com')
     expect(getState().capture).toEqual({ step: 'waiting', host: 'tu-web.com' })
+    document.documentElement.dataset.screenshotEditor = '1.1.0'
+    captureUrl('tu-web.com')
+    expect(getState().capture).toEqual({ step: 'capturing', host: 'tu-web.com' })
   })
 })
 

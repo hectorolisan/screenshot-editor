@@ -1,6 +1,6 @@
 import { loadImage } from './image'
 import { goTo } from './route'
-import { notify, setState } from './store'
+import { getState, notify, setState } from './store'
 
 export const INSTALL_URL = 'https://github.com/hectorolisan/screenshot-editor#browser-extension'
 
@@ -31,22 +31,28 @@ export function parseCapture(event: Pick<MessageEvent, 'origin' | 'source' | 'da
   return { image, name: typeof name === 'string' && name ? name.slice(0, 100) : 'captura' }
 }
 
-const post = (message: object) => window.postMessage({ from: WEB, ...message }, location.origin)
+export function isManual({ data, origin, source }: Pick<MessageEvent, 'origin' | 'source' | 'data'>) {
+  return source === window && origin === location.origin && data?.from === EXTENSION && data.type === 'manual'
+}
 
-const installed = () => document.documentElement.dataset.screenshotEditor !== undefined
+const post = (message: object) => window.postMessage({ from: WEB, ...message }, location.origin)
 
 export function captureUrl(text: string) {
   const url = parseUrl(text)
   if (!url) return notify('Escribe una dirección web válida, como https://tu-web.com', true)
-  if (!installed()) return setState({ capture: { step: 'install' } })
+  const version = document.documentElement.dataset.screenshotEditor
+  if (!version) return setState({ capture: { step: 'install' } })
   post({ type: 'open', url: url.href })
-  setState({ capture: { step: 'waiting', host: url.hostname } })
+  // 1.0.0 always needs the click on its icon
+  setState({ capture: { step: version === '1.0.0' ? 'waiting' : 'capturing', host: url.hostname } })
 }
 
 export const focusTab = () => post({ type: 'focus' })
 
 export function listenExtension() {
   addEventListener('message', async (event) => {
+    const { capture: current } = getState()
+    if (isManual(event) && current?.step === 'capturing') setState({ capture: { ...current, step: 'waiting' } })
     const capture = parseCapture(event)
     if (!capture) return
     goTo('image')

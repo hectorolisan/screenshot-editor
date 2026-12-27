@@ -36,7 +36,8 @@ successful `CI` run on `main`.
 
 ## Conventions
 
-- One extension codebase for all browsers: no bundler, no permissions beyond `activeTab` and `storage`.
+- One extension codebase for all browsers: no bundler, no required permissions beyond `activeTab` and
+  `storage`. `<all_urls>` is optional, only for the automatic capture by URL.
 - Every control must fit on screen without scrolling from 1024×585 up. Sizes are CSS variables in `index.css`.
 - Build URLs from `import.meta.env.BASE_URL`: Pages serves under `/screenshot-editor/`.
 - The CSP is a meta tag generated at build time in `vite.config.ts`.

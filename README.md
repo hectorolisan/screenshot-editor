@@ -29,9 +29,9 @@ Everything runs in the browser: images and code never leave the device. A compan
 
 ## Browser extension
 
-The `screenshot-editor` extension captures the visible part of a tab and opens it in the editor. It also powers the URL field of the web: type the address, prepare the page and click the extension icon.
+The `screenshot-editor` extension captures the visible part of a tab and opens it in the editor. It also powers the URL field of the web: type the address and the extension opens it, captures it and returns to the editor.
 
-It only asks for `activeTab` and `storage`: it can see a tab only after a click on its icon. See the [privacy policy](https://hectorolisan.github.io/screenshot-editor/privacy.html). Until it is published in the stores, download this repository and load the `extension/` folder:
+It installs with `activeTab` and `storage` only: it can see a tab only after a click on its icon. The first capture by URL asks for access to all sites, which browsers require to capture without that click. If you decline, prepare the page and click the icon instead. See the [privacy policy](https://hectorolisan.github.io/screenshot-editor/privacy.html). Until it is published in the stores, download this repository and load the `extension/` folder:
 
 - **Chrome** and **Brave**: open `chrome://extensions` or `brave://extensions`, turn on **Developer mode**, choose **Load unpacked** and select `extension/`.
 - **Firefox** (140 or later): open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and select `extension/manifest.json`. Firefox removes it on restart until it is signed by Mozilla.

@@ -1,4 +1,8 @@
 const EDITOR = 'https://hectorolisan.github.io/screenshot-editor/'
+// some pages never finish loading
+const LOAD_LIMIT = 15_000
+// late fonts, images and entry animations
+const SETTLE = 1_000
 
 // captures on their way to a new editor tab, by tab id
 const waiting = new Map()
@@ -14,6 +18,42 @@ const hostOf = (url) => {
 const show = async (id) => {
   const tab = await chrome.tabs.update(id, { active: true })
   await chrome.windows.update(tab.windowId, { focused: true })
+}
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+const loaded = (id) =>
+  new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer)
+      chrome.tabs.onUpdated.removeListener(check)
+      resolve()
+    }
+    const check = (tabId, { status }) => {
+      if (tabId === id && status === 'complete') done()
+    }
+    const timer = setTimeout(done, LOAD_LIMIT)
+    chrome.tabs.onUpdated.addListener(check)
+  })
+
+// false when the user has to click the icon instead
+async function captureAlone(target, editor, ready) {
+  try {
+    await ready
+    await wait(SETTLE)
+    const tab = await chrome.tabs.get(target)
+    if (!tab.active) return false
+    const image = await chrome.tabs.captureVisibleTab(tab.windowId, { format: 'png' })
+    // the capture shows whatever tab is on screen: drop it if the user moved to another one
+    if (!(await chrome.tabs.get(target)).active) return false
+    await chrome.tabs.sendMessage(editor, { type: 'capture', image, name: hostOf(tab.url) })
+  } catch {
+    return false
+  }
+  await chrome.storage.session.remove('pair')
+  await show(editor)
+  await chrome.tabs.remove(target)
+  return true
 }
 
 async function warn(tabId) {
@@ -67,9 +107,15 @@ async function handle({ type, url }, editor) {
     if (capture) await chrome.tabs.sendMessage(editor, await capture)
   }
   if (type === 'open' && /^https?:\/\//i.test(url)) {
+    // first await: it needs the click behind this message, also when already granted
+    const allowed = await chrome.permissions.request({ origins: ['<all_urls>'] }).catch(() => false)
     const target = await chrome.tabs.create({ url, openerTabId: editor })
+    // listens before any other await: fast pages finish at once
+    const ready = allowed && loaded(target.id)
     // session storage outlives the worker while the user prepares the page
     await chrome.storage.session.set({ pair: { editor, target: target.id } })
+    if (!allowed || !(await captureAlone(target.id, editor, ready)))
+      await chrome.tabs.sendMessage(editor, { type: 'manual' })
   }
   if (type === 'focus') {
     const { pair } = await chrome.storage.session.get('pair')
