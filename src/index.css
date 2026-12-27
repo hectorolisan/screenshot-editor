@@ -1,0 +1,145 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+/* laptops and tablets: tighter controls so nothing needs scrolling */
+@custom-variant compact (@media (width >= 48rem) and ((max-height: 899px) or (width < 64rem)));
+
+:root {
+  color-scheme: light;
+  --background: #fafafa;
+  --foreground: #0a0a0a;
+  --card: #fff;
+  --muted: #f5f5f5;
+  --muted-foreground: #6b6b6b;
+  --border: #e5e5e5;
+  --primary: #333b4b;
+  --primary-soft: rgb(51 59 75 / 0.1);
+  --primary-fill: rgb(51 59 75 / 0.2);
+  --bad: #d03b3b;
+
+  --ctl: 38px;
+  --tile: 46px;
+  --slider: 38px;
+  --segment: 28px;
+  --heading: 20px;
+  --gap: 10px;
+  --section: 20px;
+
+  @media (max-height: 899px) or (width < 64rem) {
+    --ctl: 32px;
+    --tile: 36px;
+    --slider: 32px;
+    --segment: 24px;
+    --heading: 18px;
+    --gap: 7px;
+    --section: 12px;
+  }
+  /* 720p laptops */
+  @media (max-height: 640px) and (width >= 64rem) {
+    --ctl: 28px;
+    --tile: 30px;
+    --slider: 28px;
+    --segment: 20px;
+    --gap: 5px;
+    --section: 8px;
+  }
+  @media (width < 48rem) {
+    --ctl: 44px;
+    --tile: 48px;
+    --slider: 46px;
+    --segment: 34px;
+    --heading: 24px;
+    --gap: 10px;
+  }
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0a0a0a;
+  --foreground: #fafafa;
+  --card: #171717;
+  --muted: #262626;
+  --muted-foreground: #a1a1a1;
+  --border: rgb(255 255 255 / 0.1);
+  /* #333b4b is unreadable as text on dark panels: it becomes the fill */
+  --primary: #c9d1e0;
+  --primary-soft: #333b4b;
+  --primary-fill: #333b4b;
+  --bad: #e66767;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-fill: var(--primary-fill);
+  --color-bad: var(--bad);
+  --font-sans: 'Poppins', system-ui, sans-serif;
+  --font-heading: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  h1,
+  h2 {
+    @apply font-heading leading-[1.1] font-extrabold tracking-[-0.01em];
+  }
+}
+
+@layer components {
+  .checker {
+    background: repeating-conic-gradient(#d4d4d4 0 25%, #fff 0 50%) 0 0 / 16px 16px;
+  }
+
+  .slider::-webkit-slider-thumb {
+    width: 1px;
+  }
+  .slider::-moz-range-thumb {
+    width: 1px;
+    border: 0;
+  }
+}
+
+/* outside layers: react-colorful injects unlayered styles */
+.picker .react-colorful {
+  width: 100%;
+  height: 100%;
+  gap: var(--gap);
+}
+.picker .react-colorful__saturation {
+  border: 0;
+  border-radius: 6px;
+  min-height: 44px;
+}
+.picker .react-colorful__hue,
+.picker .react-colorful__alpha {
+  height: 14px;
+  border-radius: 7px;
+}
+.picker .react-colorful__last-control {
+  border-radius: 7px;
+}
+.picker .react-colorful__pointer {
+  width: 16px;
+  height: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
