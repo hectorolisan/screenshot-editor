@@ -13,8 +13,6 @@ Everything runs in the browser: images and code never leave the device. A compan
 - **Vitest** — unit tests; **Oxlint** + **Prettier** — lint and format.
 - **pnpm** — package manager.
 
-> Live demo: [hectorolisan.github.io/screenshot-editor](https://hectorolisan.github.io/screenshot-editor/)
-
 ![cover](./public/cover.webp)
 
 ## Screens
