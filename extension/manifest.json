@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "screenshot-editor",
+  "version": "1.0.0",
+  "description": "Captura la pestaña y ábrela en Screenshot Editor, lista para editar.",
+  "homepage_url": "https://hectorolisan.github.io/screenshot-editor/",
+  "minimum_chrome_version": "121",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "screenshot-editor@hectorolisan.dev",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  },
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": {
+    "default_title": "Capturar esta pestaña",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png" }
+  },
+  "permissions": ["activeTab", "storage"],
+  "background": { "service_worker": "background.js", "scripts": ["background.js"] },
+  "content_scripts": [
+    {
+      "matches": ["https://hectorolisan.github.io/screenshot-editor/*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
