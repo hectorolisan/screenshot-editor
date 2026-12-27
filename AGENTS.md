@@ -18,7 +18,8 @@ Static site, no backend: Vite 8 + React 19 + TypeScript 7 + Tailwind CSS 4 + Can
 - `pnpm extension` — pack the committed `extension/` into `screenshot-editor.zip`
 
 `ci.yml` runs lint, format check, tests and build. `deploy.yml` publishes to GitHub Pages after a
-successful `CI` run on `main`.
+successful `CI` run on `main`. `release.yml` publishes the extension zip as a GitHub release when a
+tag `extension-v<manifest version>` is pushed.
 
 ## Architecture
 
