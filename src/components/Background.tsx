@@ -219,7 +219,7 @@ function NumberInput({ label, value, max, onChange, disabled, className }: Numbe
   )
 }
 
-// thumbnails on a 48 x 28 box; dash turns plain rows into dots or grain
+// thumbnails on a 48 x 28 box; dash turns plain rows into dots
 const PATTERNS: Record<Pattern, { label: string; path?: string; dash?: string; width?: number; solid?: boolean }> = {
   none: { label: 'Ninguno' },
   dots: { label: 'Puntos', path: 'M3 5h44M3 11h44M3 17h44M3 23h44', dash: '0 6', width: 2.4 },
@@ -260,7 +260,11 @@ const PATTERNS: Record<Pattern, { label: string; path?: string; dash?: string; w
     label: 'Hexágonos',
     path: 'M12 3l6 3.5v7L12 17l-6-3.5v-7zM24 3l6 3.5v7L24 17l-6-3.5v-7zM36 3l6 3.5v7L36 17l-6-3.5v-7zM12 17v7M24 17v7M36 17v7',
   },
-  noise: { label: 'Ruido', path: 'M2 4h44M5 8h41M1 12h45M4 16h42M2 20h44M6 24h40', dash: '2 3 1 2 3 4', width: 2 },
+  noise: {
+    label: 'Ruido',
+    path: 'M26 2h4v4h-4zM2 6h4v4h-4zM10 6h4v4h-4zM22 6h4v4h-4zM26 6h4v4h-4zM30 6h4v4h-4zM42 6h4v4h-4zM6 10h4v4h-4zM14 10h4v4h-4zM18 10h4v4h-4zM26 10h4v4h-4zM30 10h4v4h-4zM42 10h4v4h-4zM14 14h4v4h-4zM34 14h4v4h-4zM38 14h4v4h-4zM42 14h4v4h-4zM2 18h4v4h-4zM6 18h4v4h-4zM10 18h4v4h-4zM18 18h4v4h-4zM26 18h4v4h-4zM30 18h4v4h-4zM42 18h4v4h-4zM10 22h4v4h-4zM18 22h4v4h-4zM30 22h4v4h-4zM38 22h4v4h-4z',
+    solid: true,
+  },
 }
 
 function PatternThumb({ id, className }: { id: Pattern; className: string }) {
@@ -274,7 +278,7 @@ function PatternThumb({ id, className }: { id: Pattern; className: string }) {
         stroke={solid ? 'none' : 'currentColor'}
         strokeWidth={width}
         strokeDasharray={dash}
-        strokeLinecap={id === 'noise' ? 'butt' : 'round'}
+        strokeLinecap="round"
       />
     </svg>
   )

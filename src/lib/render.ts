@@ -42,21 +42,24 @@ const mix = (a: Rgba, b: Rgba): Rgba => ({
   a: (a.a + b.a) / 2,
 })
 
+// two cells per count unit on the longest side: 60 x 2 x 4/3
+const NOISE_SIDE = 160
+
 let noiseTile: OffscreenCanvas | undefined
 
-function noise() {
-  if (noiseTile) return noiseTile
-  const size = 256
-  noiseTile = new OffscreenCanvas(size, size)
+// one pixel per cell, scaled up without smoothing: sharp squares, one draw call
+function noise(ink: number, density: number) {
+  noiseTile ??= new OffscreenCanvas(NOISE_SIDE, NOISE_SIDE)
   const ctx = noiseTile.getContext('2d')!
-  const data = ctx.createImageData(size, size)
-  // fixed seed: export gets the same grain as the preview
+  const cells = ctx.createImageData(NOISE_SIDE, NOISE_SIDE)
+  // fixed seed: the export gets the same cells as the preview, and sliders do not shuffle them
   let seed = 1
-  for (let i = 3; i < data.data.length; i += 4) {
+  for (let i = 0; i < cells.data.length; i += 4) {
     seed = (seed * 16807) % 2147483647
-    data.data[i] = seed & 255
+    cells.data.fill(ink, i, i + 3)
+    cells.data[i + 3] = seed / 2147483647 < density ? 255 : 0
   }
-  ctx.putImageData(data, 0, 0)
+  ctx.putImageData(cells, 0, 0)
   return noiseTile
 }
 
@@ -183,18 +186,16 @@ function drawPattern(ctx: Ctx, { width, height }: Size, s: Style) {
   if (s.pattern === 'none') return
   const t = s.patternSize / 100
   const step = (1000 / s.patternCount) * unitOf(width, height)
-  const ink = luminance(s.fill === 'solid' ? s.solid : mix(s.from, s.to)) > 0.15 ? '#000' : '#fff'
+  const light = luminance(s.fill === 'solid' ? s.solid : mix(s.from, s.to))
   ctx.save()
-  ctx.fillStyle = ctx.strokeStyle = ink
-  ctx.globalAlpha = (s.patternOpacity / 100) * 0.3
   if (s.pattern === 'noise') {
-    const grain = ctx.createPattern(noise(), 'repeat')!
-    const scale = (0.03 + 0.07 * t) * step
-    if (ink === '#fff') ctx.globalCompositeOperation = 'overlay'
-    ctx.scale(scale, scale)
-    ctx.fillStyle = grain
-    ctx.fillRect(0, 0, width / scale, height / scale)
+    const side = (step / 2) * NOISE_SIDE
+    ctx.globalAlpha = (s.patternOpacity / 100) * 0.5
+    ctx.imageSmoothingEnabled = false
+    ctx.drawImage(noise(light > 0.4 ? 0 : 255, 0.1 + 0.5 * t), 0, 0, side, side)
   } else {
+    ctx.fillStyle = ctx.strokeStyle = light > 0.15 ? '#000' : '#fff'
+    ctx.globalAlpha = (s.patternOpacity / 100) * 0.3
     const path = new Path2D()
     const line = TRACERS[s.pattern](path, width, height, step, t, s.patternCount)
     if (line) {
