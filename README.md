@@ -31,12 +31,12 @@ Everything runs in the browser: images and code never leave the device. A compan
 
 The **Screenshot Editor** extension captures the visible part of a tab and opens it in the editor. It also powers the URL field of the web: type the address and the extension opens it, captures it and returns to the editor.
 
-It installs with `activeTab` and `storage` only: it can see a tab only after a click on its icon. The first capture by URL asks for access to all sites, which browsers require to capture without that click. If you decline, prepare the page and click the icon instead. See the [privacy policy](https://hectorolisan.github.io/screenshot-editor/privacy.html). Until it is published in the stores, download [`screenshot-editor.zip`](https://github.com/hectorolisan/screenshot-editor/releases/latest/download/screenshot-editor.zip), unzip it and load the folder:
+It installs with `activeTab` and `storage` only: it can see a tab only after a click on its icon. The first capture by URL asks for access to all sites, which browsers require to capture without that click. If you decline, prepare the page and click the icon instead. See the [privacy policy](https://hectorolisan.github.io/screenshot-editor/privacy.html).
 
-- **Chrome** and **Brave**: open `chrome://extensions` or `brave://extensions`, turn on **Developer mode**, choose **Load unpacked** and select the folder.
-- **Firefox** (140 or later): open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and select its `manifest.json`. Firefox removes it on restart until it is signed by Mozilla.
+- **Chrome** and **Brave**: install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/donmojaoenadbcinhfnhjdddhnpcmmld).
+- **Firefox** (140 or later): download [`screenshot-editor.zip`](https://github.com/hectorolisan/screenshot-editor/releases/latest/download/screenshot-editor.zip), unzip it, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and select its `manifest.json`. Firefox removes it on restart until it is signed by Mozilla.
 
-`pnpm extension` builds `screenshot-editor.zip` from the last commit, ready for both stores. To publish a release, bump `version` in `extension/manifest.json` and push a matching tag, such as `extension-v1.1.0`.
+`pnpm extension` builds `screenshot-editor.zip` from the last commit, ready for the store. To publish a release, bump `version` in `extension/manifest.json` and push a matching tag, such as `extension-v1.1.0`.
 
 ## Project Structure
 

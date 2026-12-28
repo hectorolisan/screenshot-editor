@@ -2,7 +2,7 @@ import { loadImage } from './image'
 import { goTo } from './route'
 import { getState, notify, setState } from './store'
 
-export const INSTALL_URL = 'https://github.com/hectorolisan/screenshot-editor#browser-extension'
+export const INSTALL_URL = 'https://chromewebstore.google.com/detail/donmojaoenadbcinhfnhjdddhnpcmmld'
 
 const WEB = 'screenshot-editor-web'
 const EXTENSION = 'screenshot-editor-extension'
