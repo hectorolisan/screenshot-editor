@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "screenshot-editor",
-  "version": "1.1.0",
+  "name": "Screenshot Editor",
+  "version": "1.1.1",
   "description": "Captura la pestaña y ábrela en Screenshot Editor, lista para editar.",
   "homepage_url": "https://hectorolisan.github.io/screenshot-editor/",
   "minimum_chrome_version": "121",

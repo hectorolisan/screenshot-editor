@@ -29,7 +29,7 @@ Everything runs in the browser: images and code never leave the device. A compan
 
 ## Browser extension
 
-The `screenshot-editor` extension captures the visible part of a tab and opens it in the editor. It also powers the URL field of the web: type the address and the extension opens it, captures it and returns to the editor.
+The **Screenshot Editor** extension captures the visible part of a tab and opens it in the editor. It also powers the URL field of the web: type the address and the extension opens it, captures it and returns to the editor.
 
 It installs with `activeTab` and `storage` only: it can see a tab only after a click on its icon. The first capture by URL asks for access to all sites, which browsers require to capture without that click. If you decline, prepare the page and click the icon instead. See the [privacy policy](https://hectorolisan.github.io/screenshot-editor/privacy.html). Until it is published in the stores, download [`screenshot-editor.zip`](https://github.com/hectorolisan/screenshot-editor/releases/latest/download/screenshot-editor.zip), unzip it and load the folder:
 
