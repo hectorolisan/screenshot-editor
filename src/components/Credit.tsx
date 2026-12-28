@@ -1,13 +1,16 @@
 import { CodeXml } from 'lucide-react'
+import { useId } from 'react'
 
 // Pixel heart with the Canary Islands flag, same as hectorolisan's other projects.
 function Heart() {
+  // the page has two credits: a shared id points to the hidden one and nothing gets clipped
+  const id = useId()
   return (
     <svg width="13" height="12" viewBox="0 0 13 12" aria-hidden className="shrink-0">
-      <clipPath id="heart-canarias">
+      <clipPath id={id}>
         <path d="M2 0h3v1H2zm6 0h3v1H8zM1 1h5v1H1zm6 0h5v1H7zM0 2h13v1H0zm0 1h13v1H0zm0 1h13v1H0zm1 1h11v1H1zm1 1h9v1H2zm1 1h7v1H3zm1 1h5v1H4zm1 1h3v1H5zm1 1h1v1H6z" />
       </clipPath>
-      <g clipPath="url(#heart-canarias)">
+      <g clipPath={`url(#${id})`}>
         <path fill="#fff" d="M0 0h4v12H0z" />
         <path fill="#0768a9" d="M4 0h5v12H4z" />
         <path fill="#fc0" d="M9 0h4v12H9z" />
