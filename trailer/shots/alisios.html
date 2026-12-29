@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="shots.css" />
+  <style>
+    body {
+      background: linear-gradient(#ffd9a0 0, #ffb48a 26%, #f98c8c 44%, #b46fa8 62%);
+      color: #2a1240;
+    }
+    svg.sea {
+      position: absolute;
+      inset: 0;
+    }
+    h1 {
+      position: absolute;
+      left: 90px;
+      top: 170px;
+      font-size: 172px;
+      line-height: 0.86;
+      letter-spacing: -0.055em;
+    }
+    .lead {
+      position: absolute;
+      left: 98px;
+      top: 486px;
+      width: 480px;
+      font-size: 24px;
+      line-height: 1.4;
+      font-weight: 500;
+    }
+    .cards {
+      position: absolute;
+      left: 90px;
+      right: 90px;
+      bottom: 70px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 22px;
+    }
+    .cards div {
+      background: rgb(255 255 255 / 0.95);
+      border-radius: 26px;
+      padding: 26px 28px;
+    }
+    .cards p {
+      font-weight: 600;
+      font-size: 20px;
+    }
+    .cards strong {
+      display: block;
+      font: 800 84px/1 Bricolage;
+      letter-spacing: -0.04em;
+      margin: 14px 0 10px;
+    }
+    .cards strong small {
+      font-size: 28px;
+      letter-spacing: 0;
+      margin-left: 8px;
+    }
+    .cards span {
+      font-size: 17px;
+      color: #7a5a86;
+    }
+  </style>
+  <body>
+    <svg class="sea" width="1600" height="1000" viewBox="0 0 1600 1000">
+      <circle cx="1210" cy="400" r="190" fill="#fff3d6" />
+      <circle cx="1210" cy="400" r="250" fill="#fff3d6" opacity=".25" />
+      <path d="M690 570 L960 372 L1040 408 L1130 330 L1290 452 L1400 420 L1600 550 V700 H690Z" fill="#7d3f86" />
+      <path d="M0 548 Q200 508 400 548 T800 548 T1200 528 T1600 548 V1000 H0Z" fill="#2f5fb3" />
+      <path d="M0 640 Q160 590 320 640 T640 640 T960 640 T1280 640 T1600 640 V1000 H0Z" fill="#1f8fc4" />
+      <path d="M0 730 Q200 670 400 730 T800 730 T1200 730 T1600 730 V1000 H0Z" fill="#17b3c1" />
+      <path d="M0 830 Q160 780 320 830 T640 830 T960 830 T1280 830 T1600 830 V1000 H0Z" fill="#5cd6c8" />
+      <g fill="none" stroke="#2a1240" stroke-width="7" stroke-linecap="round" opacity=".85">
+        <path d="M900 190 H1330 a44 44 0 1 0 -44 -44" />
+        <path d="M980 236 H1480 a40 40 0 1 1 -40 40" />
+      </g>
+    </svg>
+    <nav><b>alisios</b><span>Playas</span><span>Mapa</span><span>Avisos</span><i>Mi playa</i></nav>
+    <h1>Hoy sopla<br />de verdad.</h1>
+    <p class="lead">Viento y olas de las islas, hora a hora.</p>
+    <div class="cards">
+      <div>
+        <p>El Médano</p>
+        <strong>24<small>nudos</small></strong
+        ><span>NE, constante</span>
+      </div>
+      <div>
+        <p>Pozo Izquierdo</p>
+        <strong>31<small>nudos</small></strong
+        ><span>N, con rachas</span>
+      </div>
+      <div>
+        <p>Famara</p>
+        <strong>17<small>nudos</small></strong
+        ><span>NO, olas de 2 m</span>
+      </div>
+      <div>
+        <p>Sotavento</p>
+        <strong>22<small>nudos</small></strong
+        ><span>NE, marea baja</span>
+      </div>
+    </div>
+  </body>
+</html>

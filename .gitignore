@@ -24,3 +24,9 @@ coverage
 skills-lock.json
 
 screenshot-editor.zip
+
+# Trailer: made by its scripts
+trailer/.hyperframes
+trailer/renders
+trailer/assets/app
+trailer/assets/soundtrack.wav

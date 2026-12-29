@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="es" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Screenshot Editor</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <link rel="stylesheet" href="assets/app/app.css" />
+    <script src="assets/app/app.js"></script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #0a0a0a;
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        color: #0a0a0a;
+        font-family: 'Poppins', sans-serif;
+      }
+      #cam,
+      .scene {
+        position: absolute;
+        inset: 0;
+      }
+      .scene {
+        overflow: hidden;
+        perspective: 2200px;
+      }
+      .abs {
+        position: absolute;
+      }
+      .full {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+      }
+      .big {
+        font-family: 'Bricolage Grotesque Variable', sans-serif;
+        font-weight: 800;
+        letter-spacing: -0.045em;
+        line-height: 0.95;
+        white-space: nowrap;
+      }
+      .mid {
+        left: 0;
+        right: 0;
+        text-align: center;
+      }
+      .big span {
+        display: inline-block;
+        white-space: pre;
+      }
+      #load {
+        position: absolute;
+        width: 0;
+        height: 0;
+        overflow: hidden;
+      }
+
+      #s1 {
+        background: #e4e4e7;
+      }
+      .head {
+        top: 44px;
+        font-size: 118px;
+      }
+      .ch {
+        visibility: hidden;
+      }
+      #raw {
+        position: absolute;
+      }
+
+      #s2 {
+        background: #fff4d6;
+      }
+      #stack {
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+        transform-style: preserve-3d;
+      }
+      #stack canvas {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+      }
+      #stack i {
+        position: absolute;
+        width: 2px;
+        height: 2px;
+      }
+      .tag {
+        left: 0;
+        top: 0;
+        display: flex;
+        align-items: center;
+        font-size: 54px;
+      }
+      .tag::before {
+        content: '';
+        width: var(--line);
+        height: 4px;
+        border-radius: 2px;
+        margin-right: 22px;
+        background: currentColor;
+      }
+
+      /* The editor itself, at 1600 x 1000 */
+      #app {
+        left: 0;
+        top: 0;
+        width: 1600px;
+        height: 1000px;
+        transform-origin: 0 0;
+        color: #fafafa;
+        border-radius: 20px;
+      }
+      #app > .ui > div {
+        height: 1000px !important;
+      }
+      #app *,
+      #browser * {
+        transition: none !important;
+        animation: none !important;
+      }
+      .cursor {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 40px;
+        filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.4));
+        transform-origin: 0 0;
+      }
+      .ring {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 90px;
+        height: 90px;
+        margin: -45px;
+        border-radius: 50%;
+        border: 5px solid #fff;
+        opacity: 0;
+      }
+
+      #name {
+        top: 330px;
+        font-size: 380px;
+      }
+      #ratio {
+        left: 110px;
+        top: 300px;
+        width: 700px;
+        height: 400px;
+        overflow: hidden;
+        color: #fff;
+        font-size: 330px;
+      }
+      #ratio span {
+        position: absolute;
+        left: 0;
+        top: 40px;
+      }
+      #rat,
+      #code {
+        position: absolute;
+      }
+
+      #ask {
+        top: 400px;
+        font-size: 230px;
+      }
+      #browser {
+        left: 0;
+        top: 0;
+        width: 1440px;
+        height: 1012px;
+        transform-origin: 0 0;
+        border-radius: 20px;
+        overflow: hidden;
+        background: #dfe3ea;
+        color: #30343c;
+      }
+      #tabs {
+        position: absolute;
+        left: 24px;
+        top: 10px;
+        display: flex;
+        gap: 6px;
+      }
+      #tabs div {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 270px;
+        height: 42px;
+        padding: 0 18px;
+        border-radius: 14px 14px 0 0;
+        font-size: 17px;
+      }
+      #tabs div:first-child {
+        background: #fff;
+      }
+      #tabs i {
+        width: 18px;
+        height: 18px;
+        border-radius: 6px;
+        background: #d8372f;
+      }
+      #bar {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 52px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 0 24px;
+        background: #fff;
+      }
+      #bar svg {
+        width: 24px;
+        fill: none;
+        stroke: #5b616d;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #bar p {
+        flex: 1;
+        height: 40px;
+        line-height: 40px;
+        margin: 0;
+        padding: 0 22px;
+        border-radius: 20px;
+        background: #eceff4;
+        font-size: 18px;
+      }
+      #ext {
+        width: 36px;
+        height: 36px;
+      }
+      #page {
+        position: absolute;
+        left: 0;
+        top: 112px;
+        width: 1440px;
+        height: 900px;
+      }
+      #fly {
+        left: 0;
+        top: 0;
+        width: 1440px;
+        height: 900px;
+        transform-origin: 0 0;
+      }
+
+      .slam {
+        top: 400px;
+        font-size: 290px;
+        line-height: 1;
+      }
+      #wall {
+        left: 0;
+        top: 0;
+        transform-style: preserve-3d;
+      }
+      #wall canvas {
+        position: absolute;
+        border-radius: 10px;
+      }
+
+      #tile {
+        left: 830px;
+        top: 150px;
+        width: 260px;
+        height: 260px;
+        border-radius: 65px;
+        background: #0a0a0a;
+      }
+      #logo {
+        top: 452px;
+        font-size: 196px;
+      }
+      #sub {
+        top: 672px;
+        font-size: 50px;
+        font-weight: 500;
+        letter-spacing: -0.02em;
+      }
+      #url {
+        top: 790px;
+        display: flex;
+        justify-content: center;
+      }
+      #url div {
+        font-family: 'Geist Mono', monospace;
+        font-size: 40px;
+        padding: 24px 46px;
+        border-radius: 24px;
+        background: #0a0a0a;
+        color: #fff;
+      }
+      #store {
+        top: 934px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 18px;
+        font-size: 32px;
+        font-weight: 500;
+      }
+      #store img {
+        width: 48px;
+      }
+
+      /* Captions wear the title bar that the editor draws */
+      .cap {
+        top: 936px;
+        display: flex;
+        justify-content: center;
+      }
+      .cap div {
+        display: flex;
+        align-items: center;
+        height: 92px;
+        padding: 0 44px 0 34px;
+        border-radius: 26px;
+        background: #141414;
+        color: #fff;
+        font-size: 48px;
+        letter-spacing: -0.025em;
+        box-shadow:
+          0 24px 60px rgb(0 0 0 / 0.35),
+          0 0 0 2px rgb(255 255 255 / 0.12);
+      }
+      .cap i {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        margin-right: 11px;
+      }
+      .cap b {
+        margin-left: 18px;
+        font-weight: 800;
+      }
+
+      #flash,
+      #fade {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0;
+        background: #fff;
+      }
+      #fade {
+        background: #0a0a0a;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="37" data-width="1920" data-height="1080">
+      <audio
+        id="music"
+        data-start="0"
+        data-duration="37"
+        data-track-index="20"
+        data-volume="1"
+        src="assets/soundtrack.wav"
+      ></audio>
+      <div id="load" aria-hidden="true">
+        <img id="alisios" src="assets/shots/alisios.webp" alt="" />
+        <img id="tajinaste" src="assets/shots/tajinaste.webp" alt="" />
+        <img id="guagua" src="assets/shots/guagua.webp" alt="" />
+        <img id="calima" src="assets/shots/calima.webp" alt="" />
+        <span style="font: 500 20px Poppins">a</span><span style="font: 600 20px Poppins">a</span>
+        <span style="font: 20px 'Geist Mono'">a</span
+        ><span style="font: 800 20px 'Bricolage Grotesque Variable'">a</span>
+      </div>
+      <div id="cam">
+        <canvas
+          id="bg"
+          class="full clip"
+          data-start="7.8"
+          data-duration="29.2"
+          data-track-index="0"
+          width="1920"
+          height="1080"
+        ></canvas>
+
+        <section id="s1" class="scene clip" data-start="0" data-duration="4" data-track-index="1">
+          <div class="abs mid big head" id="before"></div>
+          <img id="raw" src="assets/shots/alisios.webp" alt="" />
+        </section>
+
+        <section id="s2" class="scene clip" data-start="4" data-duration="4" data-track-index="2">
+          <div id="stack" class="abs" data-layout-ignore></div>
+          <div class="abs mid big head" id="after"></div>
+          <div id="tags"></div>
+        </section>
+
+        <section id="s3" class="scene clip" data-start="7.45" data-duration="20.55" data-track-index="3">
+          <div id="app" class="abs dark" data-layout-ignore><div class="ui"></div></div>
+        </section>
+
+        <section id="s4" class="scene clip" data-start="12" data-duration="4" data-track-index="4">
+          <div id="name" class="abs mid big"></div>
+        </section>
+
+        <section id="s5" class="scene clip" data-start="16" data-duration="2" data-track-index="5">
+          <div id="ratio" class="abs big"></div>
+          <canvas id="rat"></canvas>
+        </section>
+
+        <section id="s6" class="scene clip" data-start="18" data-duration="4" data-track-index="6">
+          <canvas id="code" class="full" width="1920" height="1080"></canvas>
+        </section>
+
+        <section id="s7" class="scene clip" data-start="22" data-duration="3.6" data-track-index="7">
+          <div id="ask" class="abs mid big"></div>
+          <div id="browser" class="abs" data-layout-ignore>
+            <div id="tabs">
+              <div><i></i>Tajinaste</div>
+              <div>Correo</div>
+              <div>Calendario</div>
+            </div>
+            <div id="bar">
+              <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></svg
+              ><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg>
+              <p>tajinaste.example</p>
+              <img id="ext" src="assets/extension.png" alt="" />
+              <svg viewBox="0 0 24 24"><path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3" /></svg>
+            </div>
+            <img id="page" src="assets/shots/tajinaste.webp" alt="" />
+          </div>
+          <img id="fly" class="abs" src="assets/shots/tajinaste.webp" alt="" data-layout-ignore />
+        </section>
+
+        <section id="s8" class="scene clip" data-start="28" data-duration="2" data-track-index="8"></section>
+        <section id="s9" class="scene clip" data-start="30" data-duration="2" data-track-index="9">
+          <div id="wall" class="abs" data-layout-ignore></div>
+        </section>
+
+        <section id="s10" class="scene clip" data-start="32" data-duration="5" data-track-index="10">
+          <div id="tile" class="abs"></div>
+          <div id="logo" class="abs mid big"></div>
+          <div id="sub" class="abs mid">Capturas y código, listos para compartir.</div>
+          <div id="url" class="abs mid"><div>hectorolisan.github.io/screenshot-editor</div></div>
+          <div id="store" class="abs mid">
+            <img src="assets/extension.png" alt="" />Extensión para Chrome y Brave, en la Chrome Web Store.
+          </div>
+        </section>
+        <section id="caps" class="scene clip" data-start="8" data-duration="24" data-track-index="11"></section>
+      </div>
+      <canvas
+        id="over"
+        class="full clip"
+        data-start="0"
+        data-duration="37"
+        data-track-index="12"
+        width="1920"
+        height="1080"
+      ></canvas>
+      <div id="flash" class="clip" data-start="0" data-duration="37" data-track-index="13"></div>
+      <div id="fade" class="clip" data-start="0" data-duration="37" data-track-index="14"></div>
+    </div>
+    <script src="scripts/trailer.js"></script>
+  </body>
+</html>

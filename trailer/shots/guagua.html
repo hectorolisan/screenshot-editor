@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="shots.css" />
+  <style>
+    body {
+      background: #10141f;
+      color: #eef1fa;
+    }
+    #map {
+      position: absolute;
+      left: 560px;
+      top: 0;
+    }
+    aside {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 560px;
+      height: 1000px;
+      background: #171c2b;
+      padding: 48px 44px;
+    }
+    aside b {
+      font: 800 40px/1 Bricolage;
+      letter-spacing: -0.04em;
+      color: #ffd23f;
+    }
+    h1 {
+      font-size: 92px;
+      line-height: 0.92;
+      letter-spacing: -0.045em;
+      margin: 54px 0 40px;
+    }
+    .stop {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      padding: 22px 0;
+      border-top: 2px solid #28304a;
+      font-size: 24px;
+    }
+    .stop i {
+      font: 800 28px Bricolage;
+      width: 84px;
+      text-align: center;
+      padding: 10px 0;
+      border-radius: 14px;
+      color: #10141f;
+    }
+    .stop strong {
+      margin-left: auto;
+      font: 800 40px Bricolage;
+    }
+    .stop small {
+      font-size: 18px;
+      color: #93a0c4;
+      display: block;
+    }
+  </style>
+  <body>
+    <svg id="map" width="1040" height="1000" viewBox="0 0 1040 1000"></svg>
+    <aside>
+      <b>guagua</b>
+      <h1>La tuya llega en 4 min.</h1>
+      <div class="stop">
+        <i style="background: #ffd23f">12</i><span>Puerto<small>por Mesa y López</small></span
+        ><strong>4 min</strong>
+      </div>
+      <div class="stop">
+        <i style="background: #ff6b6b">25</i><span>Tamaraceite<small>por Siete Palmas</small></span
+        ><strong>9 min</strong>
+      </div>
+      <div class="stop">
+        <i style="background: #4ee0c1">17</i><span>Teatro<small>directa</small></span
+        ><strong>11 min</strong>
+      </div>
+      <div class="stop">
+        <i style="background: #7aa8ff">91</i><span>Tafira<small>por el campus</small></span
+        ><strong>16 min</strong>
+      </div>
+    </aside>
+    <script>
+      let s = '<path d="M700 0 Q640 180 760 330 T720 660 Q640 820 780 1000 H1040 V0Z" fill="#15304d"/>'
+      for (let k = -14; k < 26; k++)
+        s += `<path d="M${k * 62} 0 l260 1000 M0 ${k * 58} l1040 -170" stroke="#1d2436" stroke-width="${k % 4 ? 7 : 16}" clip-path="url(#land)"/>`
+      s = '<clipPath id="land"><path d="M0 0H700Q640 180 760 330T720 660Q640 820 780 1000H0Z"/></clipPath>' + s
+      const line = (d, c) =>
+        (s += `<path d="${d}" fill="none" stroke="${c}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>`)
+      line('M60 930 L230 700 L300 460 L520 330 L590 90', '#ffd23f')
+      line('M40 240 L260 300 L520 330 L640 560 L600 900', '#ff6b6b')
+      line('M120 60 L260 300 L300 460 L470 640 L640 700', '#4ee0c1')
+      line('M20 560 L300 460 L470 640 L440 930', '#7aa8ff')
+      for (const [x, y] of [
+        [230, 700],
+        [300, 460],
+        [520, 330],
+        [260, 300],
+        [470, 640],
+        [640, 560],
+        [590, 90],
+      ])
+        s += `<circle cx="${x}" cy="${y}" r="17" fill="#10141f" stroke="#fff" stroke-width="7"/>`
+      s +=
+        '<circle cx="410" cy="395" r="74" fill="#ffd23f" opacity=".22"/><circle cx="410" cy="395" r="40" fill="#ffd23f"/><text x="410" y="408" font-family="Bricolage" font-weight="800" font-size="36" text-anchor="middle" fill="#10141f">12</text>'
+      document.querySelector('#map').innerHTML = s
+    </script>
+  </body>
+</html>
