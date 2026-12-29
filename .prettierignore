@@ -1,4 +1,6 @@
 dist
+trailer/.hyperframes
+trailer/assets
 coverage
 pnpm-lock.yaml
 .agents

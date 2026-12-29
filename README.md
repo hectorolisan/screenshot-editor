@@ -73,23 +73,25 @@ It installs with `activeTab` and `storage` only: it can see a tab only after a c
 │   ├── App.tsx
 │   ├── index.css
 │   └── main.tsx
+├── trailer/                # Promotional video, made with the real editor
 ├── index.html
 └── vite.config.ts
 ```
 
 ## Available Scripts
 
-| Command             | Action                                          |
-| :------------------ | :---------------------------------------------- |
-| `pnpm install`      | Install dependencies                            |
-| `pnpm dev`          | Start the dev server at `localhost:5173`        |
-| `pnpm build`        | Type-check and build into `./dist/`             |
-| `pnpm preview`      | Serve the production build                      |
-| `pnpm test`         | Run the unit tests                              |
-| `pnpm lint`         | Run Oxlint                                      |
-| `pnpm format`       | Format with Prettier                            |
-| `pnpm format:check` | Check the format                                |
-| `pnpm extension`    | Pack the extension into `screenshot-editor.zip` |
+| Command                  | Action                                          |
+| :----------------------- | :---------------------------------------------- |
+| `pnpm install`           | Install dependencies                            |
+| `pnpm dev`               | Start the dev server at `localhost:5173`        |
+| `pnpm build`             | Type-check and build into `./dist/`             |
+| `pnpm preview`           | Serve the production build                      |
+| `pnpm test`              | Run the unit tests                              |
+| `pnpm lint`              | Run Oxlint                                      |
+| `pnpm format`            | Format with Prettier                            |
+| `pnpm format:check`      | Check the format                                |
+| `pnpm extension`         | Pack the extension into `screenshot-editor.zip` |
+| `pnpm -C trailer render` | Render the video into `trailer/renders/`        |
 
 > You can also use `npm` or `bun` if you prefer.
 

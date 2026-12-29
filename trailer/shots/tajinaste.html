@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="shots.css" />
+  <style>
+    body {
+      background: #f3f0e2;
+      color: #1d3a26;
+    }
+    nav i {
+      background: #1d3a26;
+    }
+    #art {
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+    h1 {
+      position: absolute;
+      left: 90px;
+      top: 190px;
+      font: 400 150px/0.92 Georgia;
+      letter-spacing: -0.05em;
+    }
+    .lead {
+      position: absolute;
+      left: 96px;
+      top: 506px;
+      width: 430px;
+      font-size: 24px;
+      line-height: 1.45;
+    }
+    .buy {
+      position: absolute;
+      left: 96px;
+      top: 622px;
+      padding: 22px 38px;
+      border-radius: 99px;
+      background: #d8372f;
+      color: #fff;
+      font-weight: 600;
+      font-size: 24px;
+    }
+    .row {
+      position: absolute;
+      left: 90px;
+      bottom: 60px;
+      display: flex;
+      gap: 20px;
+    }
+    .row div {
+      width: 216px;
+      background: #fff;
+      border-radius: 20px;
+      padding: 20px 22px;
+      font-size: 18px;
+      line-height: 1.5;
+    }
+    .row b {
+      font: 400 34px Georgia;
+      display: block;
+    }
+  </style>
+  <body>
+    <svg id="art" width="1600" height="1000" viewBox="0 0 1600 1000"></svg>
+    <nav>
+      <b style="font: 400 40px Georgia">Tajinaste</b><span>Plantas</span><span>Semillas</span><span>Vivero</span
+      ><i>Cesta 2</i>
+    </nav>
+    <h1>Del Teide<br />a tu terraza.</h1>
+    <p class="lead">Plantas canarias criadas en vivero, listas para trasplantar.</p>
+    <div class="buy">Ver las plantas</div>
+    <div class="row">
+      <div><b>18 €</b>Tajinaste rojo</div>
+      <div><b>9 €</b>Verode</div>
+      <div><b>24 €</b>Drago joven</div>
+    </div>
+    <script>
+      let seed = 5
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+      let s =
+        '<path d="M760 0H1600V1000H900Q700 520 760 0Z" fill="#f6c453"/><circle cx="1330" cy="250" r="130" fill="#fff6d8"/><path d="M850 800 L1090 560 L1180 620 L1300 500 L1600 760 V1000 H890Z" fill="#c98a4b"/><path d="M880 900 Q1200 800 1600 880 V1000 H905Z" fill="#7c4a2d"/>'
+      for (const [x, base, h, w] of [
+        [1010, 930, 520, 62],
+        [1450, 940, 600, 74],
+        [1230, 970, 790, 100],
+      ]) {
+        for (let k = 0; k < 46; k++) {
+          const a = Math.PI + (k / 45) * Math.PI,
+            r = w * (1.5 + rnd() * 0.7)
+          s += `<path d="M${x} ${base} Q${x + Math.cos(a) * r * 0.6} ${base + Math.sin(a) * r * 0.9} ${x + Math.cos(a) * r} ${base + Math.sin(a) * r * 0.35}" stroke="${k % 2 ? '#3f7d4d' : '#6aa565'}" stroke-width="9" fill="none" stroke-linecap="round"/>`
+        }
+        for (let k = 0; k < h * 1.5; k++) {
+          const p = k / (h * 1.5),
+            half = w * (1 - p) ** 0.62 * (0.75 + 0.25 * Math.sin(p * 90))
+          s += `<circle cx="${x + (rnd() * 2 - 1) * half}" cy="${base - 40 - p * h}" r="${4 + 6 * (1 - p) * rnd() + 2}" fill="${['#d8372f', '#ef5a47', '#b3202c', '#ff8a73'][Math.floor(rnd() * 4)]}"/>`
+        }
+      }
+      document.querySelector('#art').innerHTML = s
+    </script>
+  </body>
+</html>
