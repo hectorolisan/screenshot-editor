@@ -8,6 +8,7 @@
     "build": "pnpm sound && pnpm -C .. exec vite build --config trailer/vite.config.ts",
     "dev": "pnpm build && pnpm dlx hyperframes@0.10.20 preview",
     "check": "pnpm build && pnpm dlx hyperframes@0.10.20 check",
-    "render": "pnpm build && pnpm dlx hyperframes@0.10.20 render -f 60 -o renders/screenshot-editor-trailer.mp4"
+    "render": "pnpm build && pnpm dlx hyperframes@0.10.20 render -f 60 -o renders/screenshot-editor-trailer.mp4",
+    "vertical": "pnpm build && node scripts/vertical.mjs && pnpm dlx hyperframes@0.10.20 render vertical -f 60 -o renders/screenshot-editor-trailer-vertical.mp4"
   }
 }

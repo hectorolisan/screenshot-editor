@@ -80,18 +80,19 @@ It installs with `activeTab` and `storage` only: it can see a tab only after a c
 
 ## Available Scripts
 
-| Command                  | Action                                          |
-| :----------------------- | :---------------------------------------------- |
-| `pnpm install`           | Install dependencies                            |
-| `pnpm dev`               | Start the dev server at `localhost:5173`        |
-| `pnpm build`             | Type-check and build into `./dist/`             |
-| `pnpm preview`           | Serve the production build                      |
-| `pnpm test`              | Run the unit tests                              |
-| `pnpm lint`              | Run Oxlint                                      |
-| `pnpm format`            | Format with Prettier                            |
-| `pnpm format:check`      | Check the format                                |
-| `pnpm extension`         | Pack the extension into `screenshot-editor.zip` |
-| `pnpm -C trailer render` | Render the video into `trailer/renders/`        |
+| Command                    | Action                                          |
+| :------------------------- | :---------------------------------------------- |
+| `pnpm install`             | Install dependencies                            |
+| `pnpm dev`                 | Start the dev server at `localhost:5173`        |
+| `pnpm build`               | Type-check and build into `./dist/`             |
+| `pnpm preview`             | Serve the production build                      |
+| `pnpm test`                | Run the unit tests                              |
+| `pnpm lint`                | Run Oxlint                                      |
+| `pnpm format`              | Format with Prettier                            |
+| `pnpm format:check`        | Check the format                                |
+| `pnpm extension`           | Pack the extension into `screenshot-editor.zip` |
+| `pnpm -C trailer render`   | Render the video into `trailer/renders/`        |
+| `pnpm -C trailer vertical` | Render it at 1080×1920 for phones               |
 
 > You can also use `npm` or `bun` if you prefer.
 
