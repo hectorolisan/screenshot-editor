@@ -3,8 +3,11 @@
 const tl = gsap.timeline({ paused: true })
 const $ = (s) => document.querySelector(s)
 const $$ = (s) => [...document.querySelectorAll(s)]
-const W = 1920
-const H = 1080
+const V = document.documentElement.dataset.resolution === 'portrait' // for phones
+const [W, H] = V ? [1080, 1920] : [1920, 1080]
+const [AW, AH] = V ? [1080, 1240] : [1600, 1000] // the editor
+const RATIO = V ? '9:16' : '16:9'
+for (const c of $$('canvas.full')) Object.assign(c, { width: W, height: H })
 const DUR = 37
 const INK = '#0a0a0a'
 const { SWATCHES, GRADIENTS, PATTERNS, DEFAULTS, THEMES, LANGS, hex, render } = SE
@@ -48,7 +51,7 @@ function canvasOf(width, height) {
   return c
 }
 
-/** Box of an element on the 1920 x 1080 of the film, with its 3D already applied. */
+/** Box of an element on the film, with its 3D already applied. */
 function rectOf(e) {
   const root = $('#root').getBoundingClientRect()
   const k = W / root.width
@@ -292,17 +295,19 @@ function background(t) {
       patternSize: 44 + 14 * Math.exp(-((t - 32) % 1) / 0.25),
       patternOpacity: 42,
     })
-    hole(c, W / 2, 280, 1400 * inc(span(t, 31.98, 32.3)), () => render(c, { width: W, height: H }, rings, null))
+    hole(c, W / 2, TILE.y + 130, (V ? 1700 : 1400) * inc(span(t, 31.98, 32.3)), () =>
+      render(c, { width: W, height: H }, rings, null),
+    )
   }
 }
 
 // ---------------- S1: as it comes (0-4) ----------------
 // The same style and place for the dull picture and the good one.
 const HERO = gradient(13, 'rays', {
-  ratio: '16:9',
+  ratio: RATIO,
   bar: 'browser',
   barText: 'alisios.example',
-  padding: 17,
+  padding: V ? 7 : 17,
   patternCount: 26,
   patternSize: 60,
   patternOpacity: 34,
@@ -315,7 +320,9 @@ Object.assign($('#raw').style, {
   height: PLACE.height + 'px',
 })
 {
-  const chars = [...'Tu captura se ve así.'].map((ch) => el($('#before'), 'ch', '', ch, 'span'))
+  const chars = [...'Tu captura se ve así.'].map((ch, k) =>
+    el($('#before'), 'ch', '', ch, V && k === 10 ? 'br' : 'span'),
+  )
   chars.forEach((e, k) => tl.set(e, { visibility: 'visible' }, 0.5 + k * 0.055))
 }
 function cold(t) {
@@ -368,7 +375,10 @@ function cutLayers() {
   paint(layers[4].c, flat, SHOT.alisios)
   layers[4].c.getContext('2d').clearRect(0, 0, W, hollow.y + hollow.bar)
 }
-for (const word of ['Puede ', 'verse ', 'así.']) el($('#after'), '', '', word, 'span')
+for (const word of ['Puede ', 'verse ', 'así.']) {
+  el($('#after'), '', '', word, 'span')
+  if (V && word === 'Puede ') el($('#after'), '', '', '', 'br')
+}
 tl.fromTo(
   '#after span',
   { opacity: 0, y: 120, scale: 1.5 },
@@ -380,8 +390,15 @@ tl.to('#after span', { opacity: 0, y: -160, duration: 0.22, ease: 'power2.in', s
 const STACK = [
   [4, 0, 0, 1.22, 0, 0, 0, lin],
   [4.95, 0, 0, 1, 0, 0, 0, out],
-  [5.6, -250, 60, 0.6, 52, -34, 1, inout],
-  [6.95, -250, 50, 0.62, 50, -24, 1.08, smooth],
+  ...(V
+    ? [
+        [5.6, -170, 30, 0.44, 58, -26, 1.6, inout],
+        [6.95, -170, 20, 0.46, 56, -16, 1.7, smooth],
+      ]
+    : [
+        [5.6, -250, 60, 0.6, 52, -34, 1, inout],
+        [6.95, -250, 50, 0.62, 50, -24, 1.08, smooth],
+      ]),
 ]
 function stack(t) {
   if (t < 4 || t >= 8) return
@@ -400,7 +417,7 @@ function stack(t) {
     if (p <= 0) return
     const r = rectOf(mark)
     tag.style.transform = `translate(${r.x}px, ${r.y - 26}px)`
-    tag.style.setProperty('--line', Math.max(0, (1420 - r.x) * p) + 'px')
+    tag.style.setProperty('--line', Math.max(0, ((V ? 740 : 1420) - r.x) * p) + 'px')
   })
   // the shot joins the card with a hit
   if (t > 7.9) $('#stack').style.visibility = 'hidden'
@@ -413,7 +430,7 @@ SE.mount($('#app .ui'))
 const IMG = Object.fromEntries(Object.keys(SHOT).map((n) => [n, SE.imageOf($('#' + n), n + '.png')]))
 const view = $('#view')
 const viewCache = { key: '' }
-const plate = el(app, 'full', `z-index:-1;width:1600px;height:1000px;background:${INK};border-radius:20px`)
+const plate = el(app, 'full', `z-index:-1;width:100%;height:100%;background:${INK};border-radius:20px`)
 const find = (s) => app.querySelector(s)
 const PANELS = [
   [find('header'), 0, -700],
@@ -421,12 +438,18 @@ const PANELS = [
   [app.querySelectorAll('aside')[1], 1100, 0],
   [find('main footer'), 0, 700],
 ]
-/** Middle and width of the canvas when it is 16:9 and the editor is flat in the middle of the screen. */
+/** Middle and width of the canvas when it has the shape of the film and the editor is flat in the middle of the screen. */
 const VIEW = (() => {
   const b = boxIn(view.parentElement, app)
-  return { cx: 160 + b.x + b.w / 2, cy: 40 + b.y + b.h / 2, w: b.w - 2 }
+  return {
+    cx: (W - AW) / 2 + b.x + b.w / 2,
+    cy: (H - AH) / 2 + b.y + b.h / 2,
+    w: Math.min(b.w - 2, ((b.h - 2) * W) / H),
+  }
 })()
 
+// from the edges of the editor to its canvas
+const SHUT = V ? [180, 310, 170, 294] : [230, 324, 210, 308]
 const cursors = [app, $('#browser')].map((plane) => ({
   ring: el(plane, 'ring'),
   arrow: el(
@@ -452,24 +475,44 @@ function point({ arrow, ring }, path, clicks, t, color = '#fff') {
 const cameraOf = ([x, y, s, rx, ry, rz, oy]) =>
   `translate(${W / 2}px, ${H / 2 + oy}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${s}) translate(${-x}px, ${-y}px)`
 // time, point looked at, scale, turns, height on screen
-const APP_SHOTS = [
-  [7.95, 800, 500, 1, 0, 0, 0, 0, lin],
-  [8.35, 800, 500, 0.86, 17, -18, 3, -40, out],
-  [9.2, 800, 500, 0.9, 12, -8, 2, -40, smooth],
-  [9.65, 610, 690, 1.42, 13, 13, -1, -30, inout],
-  [10.75, 620, 680, 1.48, 9, 9, -1, -30, smooth],
-  [11.1, 1010, 420, 1.42, 12, -13, 1, -30, inout],
-  [12, 1000, 430, 1.5, 8, -9, 1, -30, smooth],
-]
-const APP_AGAIN = [
-  [25, 800, 500, 0.5, 65, 0, 12, 1300, lin],
-  [25.5, 800, 500, 0.9, 12, -13, 2, -40, out],
-  [26, 800, 500, 0.92, 9, -8, 1, -40, smooth],
-  [26.4, 792, 560, 1.85, 11, 9, -1, -50, inout],
-  [27.4, 792, 556, 1.95, 7, -7, 0, -50, smooth],
-  [27.85, 800, 500, 0.92, 11, 12, -2, -40, out],
-  [28, 800, 500, 0.93, 10, 10, -2, -40, smooth],
-]
+const APP_SHOTS = V
+  ? [
+      [7.95, 540, 620, 1, 0, 0, 0, 0, lin],
+      [8.35, 540, 620, 0.86, 14, -16, 3, -170, out],
+      [9.2, 540, 620, 0.9, 10, -8, 2, -170, smooth],
+      [9.65, 400, 900, 1.3, 11, 12, -1, -140, inout],
+      [10.75, 400, 890, 1.36, 8, 8, -1, -140, smooth],
+      [11.1, 690, 480, 1.3, 11, -12, 1, -140, inout],
+      [12, 690, 490, 1.36, 7, -8, 1, -140, smooth],
+    ]
+  : [
+      [7.95, 800, 500, 1, 0, 0, 0, 0, lin],
+      [8.35, 800, 500, 0.86, 17, -18, 3, -40, out],
+      [9.2, 800, 500, 0.9, 12, -8, 2, -40, smooth],
+      [9.65, 610, 690, 1.42, 13, 13, -1, -30, inout],
+      [10.75, 620, 680, 1.48, 9, 9, -1, -30, smooth],
+      [11.1, 1010, 420, 1.42, 12, -13, 1, -30, inout],
+      [12, 1000, 430, 1.5, 8, -9, 1, -30, smooth],
+    ]
+const APP_AGAIN = V
+  ? [
+      [25, 540, 620, 0.5, 65, 0, 12, 1700, lin],
+      [25.5, 540, 620, 0.86, 11, -13, 2, -170, out],
+      [26, 540, 620, 0.88, 8, -8, 1, -170, smooth],
+      [26.4, 532, 640, 1.9, 10, 9, -1, -170, inout],
+      [27.4, 532, 636, 2, 7, -7, 0, -170, smooth],
+      [27.85, 540, 620, 0.88, 10, 12, -2, -170, out],
+      [28, 540, 620, 0.89, 9, 10, -2, -170, smooth],
+    ]
+  : [
+      [25, 800, 500, 0.5, 65, 0, 12, 1300, lin],
+      [25.5, 800, 500, 0.9, 12, -13, 2, -40, out],
+      [26, 800, 500, 0.92, 9, -8, 1, -40, smooth],
+      [26.4, 792, 560, 1.85, 11, 9, -1, -50, inout],
+      [27.4, 792, 556, 1.95, 7, -7, 0, -50, smooth],
+      [27.85, 800, 500, 0.92, 11, 12, -2, -40, out],
+      [28, 800, 500, 0.93, 10, 10, -2, -40, smooth],
+    ]
 const appPose = (t) => keys(t < 20 ? APP_SHOTS : APP_AGAIN, t)
 
 const middle = (s, dx = 0.5, dy = 0.5) => {
@@ -478,9 +521,9 @@ const middle = (s, dx = 0.5, dy = 0.5) => {
 }
 const share = (name, v) => ({ padding: v / 20, radius: v / 128 })[name]
 const PADDING = [
-  [9.5, 17, lin],
-  [9.75, 2, smooth],
-  [10, 9, inout],
+  [9.5, HERO.padding, lin],
+  [9.75, V ? 20 : 2, smooth],
+  [10, V ? 5 : 9, inout],
 ]
 const RADIUS = [
   [10.1, 64, lin],
@@ -507,9 +550,7 @@ function editor(t) {
   find('.ui > div').style.overflow = built ? 'hidden' : 'visible'
   // the ground of the editor opens from the canvas
   const shut = 1 - inout(span(t, 7.4, 7.9))
-  plate.style.clipPath = built
-    ? 'none'
-    : `inset(${230 * shut}px ${324 * shut}px ${210 * shut}px ${308 * shut}px round 20px)`
+  plate.style.clipPath = built ? 'none' : `inset(${SHUT.map((v) => v * shut + 'px').join(' ')} round 20px)`
   app.style.boxShadow = built ? '0 60px 140px rgb(0 0 30 / 0.45), 0 0 0 2px rgb(255 255 255 / 0.14)' : 'none'
 
   if (first) {
@@ -555,7 +596,7 @@ function editor(t) {
 
   for (const [e] of PANELS) e.style.transform = ''
   const landed = t >= 25.5
-  const mint = { ...DEFAULTS.image, ratio: '16:9', barText: 'tajinaste.example', padding: 9, patternOpacity: 50 }
+  const mint = { ...DEFAULTS.image, ratio: RATIO, barText: 'tajinaste.example', padding: V ? 5 : 9, patternOpacity: 50 }
   const warm = {
     ...mint,
     ...GRADIENTS[4],
@@ -609,8 +650,8 @@ function state(page, style, image, capture) {
 /** The canvas of the editor, at twice its size. */
 function board(style, content) {
   const room = view.parentElement
-  const w = Math.min(room.clientWidth - 2, (room.clientHeight - 2) * (16 / 9))
-  const h = (w * 9) / 16
+  const w = Math.min(room.clientWidth - 2, ((room.clientHeight - 2) * W) / H)
+  const h = (w * H) / W
   if (view.width !== Math.round(w * 2)) {
     view.width = Math.round(w * 2)
     view.height = Math.round(h * 2)
@@ -627,7 +668,8 @@ function patterns(t) {
   const last = t >= 15.5
   const age = last ? t - 15.5 : t - 12 - k * 0.25
   const e = $('#name')
-  e.textContent = last ? '13 patrones' : NAMES[PATS[k]]
+  e.innerHTML = last ? `13${V ? '<br>' : ' '}patrones` : NAMES[PATS[k]]
+  if (V) e.style.fontSize = Math.min(340, 1850 / (last ? 8 : e.textContent.length)) + 'px'
   e.style.transform = `scale(${(last ? 0.8 : 0.92) + 0.22 * Math.exp(-age / 0.05) + age * 0.12}) rotate(${(k % 2 ? 1 : -1) * 3 * Math.exp(-age / 0.06)}deg)`
 }
 
@@ -644,7 +686,7 @@ const PATCHES = ['stripes', 'dots', 'rays', 'waves', 'hexagons', 'circles']
 const names = RATIOS.map(([r]) => el($('#ratio'), '', '', r, 'span'))
 const fit = (r) => {
   const [a, b] = r.split(':').map(Number)
-  const w = Math.min(960, (760 * a) / b)
+  const w = Math.min(V ? 900 : 960, ((V ? 660 : 760) * a) / b)
   return [w, (w * b) / a]
 }
 const rat = $('#rat')
@@ -660,8 +702,8 @@ function ratios(t) {
   let h = mix(mix(h0, h1, p), H, fill)
   rat.width = Math.round(w)
   rat.height = Math.round(h)
-  const cx = mix(1330, W / 2, fill)
-  const cy = mix(500, H / 2, fill)
+  const cx = mix(V ? W / 2 : 1330, W / 2, fill)
+  const cy = mix(V ? 935 : 500, H / 2, fill)
   rat.style.left = cx - w / 2 + 'px'
   rat.style.top = cy - h / 2 + 'px'
   const style = gradient(RATIOS[k][1], PATCHES[k], {
@@ -682,7 +724,7 @@ function ratios(t) {
 // ---------------- S6: code (18-22) ----------------
 const code = $('#code')
 const SOURCE = SE.SNIPPETS.typescript
-const CODE_STYLE = { ...DEFAULTS.code, fill: 'solid', solid: NONE, barText: 'olas.ts', padding: 15, radius: 72 }
+const CODE_STYLE = { ...DEFAULTS.code, fill: 'solid', solid: NONE, barText: 'olas.ts', padding: V ? 5 : 15, radius: 72 }
 /** Coloured lines of the first `n` characters. */
 function typed(theme, n) {
   let left = n
@@ -749,7 +791,10 @@ function coding(t) {
 // ---------------- S7: the extension (22-28) ----------------
 const browser = $('#browser')
 const fly = $('#fly')
-for (const word of ['¿Y ', 'una ', 'web?']) el($('#ask'), '', '', word, 'span')
+for (const word of ['¿Y ', 'una ', 'web?']) {
+  if (V && word === 'web?') el($('#ask'), '', '', '', 'br')
+  el($('#ask'), '', '', word, 'span')
+}
 tl.fromTo(
   '#ask span',
   { opacity: 0, y: 200, rotate: 6 },
@@ -757,16 +802,27 @@ tl.fromTo(
   22.02,
 )
 tl.to('#ask', { y: -520, opacity: 0, duration: 0.35, ease: 'power3.in' }, 22.72)
-const WEB_SHOTS = [
-  [22.6, 720, 506, 0.6, 70, 0, -10, 1300, lin],
-  [23.2, 720, 506, 0.94, 15, -16, 2, -10, out],
-  [23.35, 720, 506, 0.95, 14, -14, 2, -10, smooth],
-  [23.85, 1190, 190, 2.1, 13, -15, 2, -130, inout],
-  [24.08, 1195, 185, 2.15, 12, -14, 2, -130, smooth],
-  [24.42, 720, 540, 0.86, 5, 5, 0, -10, out],
-  [24.75, 720, 540, 0.85, 4, 4, 0, -10, smooth],
-  [25.3, 720, 540, 0.6, -75, 0, 14, 1200, inc],
-]
+const WEB_SHOTS = V
+  ? [
+      [22.6, 720, 506, 0.45, 70, 0, -10, 1700, lin],
+      [23.2, 720, 506, 0.7, 13, -16, 3, -170, out],
+      [23.35, 720, 506, 0.71, 12, -14, 3, -170, smooth],
+      [23.85, 1200, 230, 1.7, 12, -15, 2, -200, inout],
+      [24.08, 1205, 225, 1.75, 11, -14, 2, -200, smooth],
+      [24.42, 720, 540, 0.69, 5, 5, 0, -170, out],
+      [24.75, 720, 540, 0.68, 4, 4, 0, -170, smooth],
+      [25.3, 720, 540, 0.45, -75, 0, 14, 1600, inc],
+    ]
+  : [
+      [22.6, 720, 506, 0.6, 70, 0, -10, 1300, lin],
+      [23.2, 720, 506, 0.94, 15, -16, 2, -10, out],
+      [23.35, 720, 506, 0.95, 14, -14, 2, -10, smooth],
+      [23.85, 1190, 190, 2.1, 13, -15, 2, -130, inout],
+      [24.08, 1195, 185, 2.15, 12, -14, 2, -130, smooth],
+      [24.42, 720, 540, 0.86, 5, 5, 0, -10, out],
+      [24.75, 720, 540, 0.85, 4, 4, 0, -10, smooth],
+      [25.3, 720, 540, 0.6, -75, 0, 14, 1200, inc],
+    ]
 function extension(t) {
   if (t < 22 || t >= 25.6) return
   const pose = keys(WEB_SHOTS, t)
@@ -811,7 +867,7 @@ function extension(t) {
   const v = boxIn(view, app)
   const l = SE.layoutWindow(
     { width: v.w || 966, height: v.h || 543 },
-    { padding: 9, zoom: 100, radius: 64, bar: 'browser' },
+    { padding: V ? 5 : 9, zoom: 100, radius: 64, bar: 'browser' },
     SHOT.tajinaste,
   )
   const k = l.width / 1440
@@ -831,7 +887,7 @@ function extension(t) {
 // ---------------- S8: slams (28-30) ----------------
 const slams = SLAMS.map(([text, , color]) => {
   const e = el($('#s8'), 'abs mid big slam')
-  el(e, '', `color:${color}`, text, 'span')
+  el(e, '', `color:${color}`, V ? text.replace(' ', '<br>') : text, 'span')
   return e
 })
 function slam(t) {
@@ -852,8 +908,7 @@ function slam(t) {
 }
 
 // ---------------- S9: the wall (30-32) ----------------
-const COLS = 9
-const ROWS = 7
+const [COLS, ROWS] = V ? [7, 11] : [9, 7]
 const [TW, TH, GAP] = [460, 345, 28]
 const wall = $('#wall')
 let tiles
@@ -886,15 +941,15 @@ function build() {
 function gallery(t) {
   if (t < 30 || t >= 32) return
   if (!tiles) build()
-  const mx = 4 * (TW + GAP) + TW / 2
-  const my = 3 * (TH + GAP) + TH / 2
+  const mx = ((COLS - 1) / 2) * (TW + GAP) + TW / 2
+  const my = ((ROWS - 1) / 2) * (TH + GAP) + TH / 2
   wall.style.transform = cameraOf(
     keys(
       [
         [30, mx, my, 3.9, 0, 0, 0, 0, lin],
         [30.7, mx, my, 0.86, 38, -14, 16, 0, out],
         [31.5, mx, my, 0.74, 28, 10, 6, 0, smooth],
-        [32, mx, my, 0.9, 0, 0, 0, -260, inout],
+        [32, mx, my, 0.9, 0, 0, 0, TILE.y + 130 - H / 2, inout],
       ],
       t,
     ),
@@ -907,7 +962,7 @@ function gallery(t) {
 }
 
 // ---------------- S10: logo (32-37) ----------------
-const TILE = { x: 830, y: 150, w: 260, h: 260 }
+const TILE = { x: W / 2 - 130, y: V ? 320 : 150, w: 260, h: 260 }
 function logo(t) {
   if (t < 31.4) return
   // same strokes as favicon.svg
@@ -917,7 +972,7 @@ function logo(t) {
   finder(box, mix(90, 24.4, p), mix(14, 15.2, p), mix(26, 12.2, p), '#fff', span(t, 31.4, 31.5))
   $('#tile').style.transform = `scale(${t < 32 ? 0 : 1 + 0.35 * Math.exp(-(t - 32) / 0.1) * Math.cos((t - 32) * 26)})`
 }
-for (const ch of 'Screenshot Editor') el($('#logo'), '', '', ch, 'span')
+for (const ch of 'Screenshot Editor') el($('#logo'), '', '', ch, V && ch === ' ' ? 'br' : 'span')
 tl.fromTo(
   '#logo span',
   { opacity: 0, y: 190, rotate: 14, scale: 0.6 },

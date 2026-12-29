@@ -15,7 +15,8 @@ Static site, no backend: Vite 8 + React 19 + TypeScript 7 + Tailwind CSS 4 + Can
 - `pnpm build` — `tsc -b && vite build` into `./dist/`
 - `pnpm test` — Vitest (`environment: 'jsdom'`, configured in `vite.config.ts`)
 - `pnpm lint` / `pnpm format` / `pnpm format:check` — Oxlint / Prettier
-- `pnpm -C trailer render` — render the promotional video into `trailer/renders/` (HyperFrames, needs FFmpeg)
+- `pnpm -C trailer render` — render the promotional video into `trailer/renders/` (HyperFrames, needs FFmpeg);
+  `pnpm -C trailer vertical` renders it at 1080×1920
 - `pnpm extension` — pack the committed `extension/` into `screenshot-editor.zip`
 
 `ci.yml` runs lint, format check, tests and build. `deploy.yml` publishes to GitHub Pages after a
@@ -37,7 +38,8 @@ tag `extension-v<manifest version>` is pushed.
   `postMessage` and `chrome.runtime`. Both ends validate origin and shape.
 
 - `trailer/`: the video. `src/film.ts` packs the real editor and `lib/render.ts`; `scripts/trailer.js` animates them by
-  time. The times match `scripts/soundtrack.mjs`. The webs on screen are made up (`shots/`, `pnpm -C trailer shots`).
+  time. The times match `scripts/soundtrack.mjs`. `V` marks what changes in
+  the vertical version. The webs on screen are made up (`shots/`, `pnpm -C trailer shots`).
 
 ## Conventions
 
